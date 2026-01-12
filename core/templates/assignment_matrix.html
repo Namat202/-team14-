@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Assignment Matrix</title>
+</head>
+<body class="bg-slate-50">
+  <div class="max-w-7xl mx-auto p-6">
+    <div class="flex items-start justify-between gap-6 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Assignment Matrix</h1>
+        <p class="text-slate-600">
+          Conference: <span class="font-semibold">{{ conference.name }}</span>
+        </p>
+      </div>
+      <div class="flex gap-3">
+        <a href="{% url 'presentations_management' conference.id %}"
+           class="px-4 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">
+          ← Presentations
+        </a>
+        <a href="{% url 'organizer_dashboard' %}"
+           class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800">
+          Dashboard
+        </a>
+      </div>
+    </div>
+
+    {% if messages %}
+      <div class="space-y-2 mb-6">
+        {% for message in messages %}
+          <div class="rounded-xl px-4 py-3 text-sm
+            {% if message.tags == 'success' %} bg-emerald-50 text-emerald-800 border border-emerald-200
+            {% elif message.tags == 'warning' %} bg-amber-50 text-amber-800 border border-amber-200
+            {% else %} bg-rose-50 text-rose-800 border border-rose-200 {% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Stats cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-slate-500 text-xs">Presentations</div>
+        <div class="text-2xl font-bold text-slate-900">{{ stats.total_presentations }}</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-slate-500 text-xs">Available Judges</div>
+        <div class="text-2xl font-bold text-slate-900">{{ stats.total_judges }}</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-slate-500 text-xs">Total Assignments</div>
+        <div class="text-2xl font-bold text-slate-900">{{ stats.total_assignments }}</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-slate-500 text-xs">Unfinished Presentations</div>
+        <div class="text-2xl font-bold {% if stats.incomplete_presentations == 0 %}text-emerald-600{% else %}text-amber-600{% endif %}">
+          {{ stats.incomplete_presentations }}
+        </div>
+      </div>
+    </div>
+
+    {% if stats.all_presentations_assigned %}
+      <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
+        ✅ All presentations have the required number of judges assigned.
+      </div>
+    {% endif %}
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Matrix</h2>
+        <p class="text-sm text-slate-500">Click to assign/unassign</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-slate-600 sticky top-0">
+            <tr>
+              <th class="text-left px-4 py-3 font-semibold w-72">Presentation</th>
+              <th class="text-center px-4 py-3 font-semibold w-32">Assigned</th>
+              {% for j in judges %}
+                <th class="text-center px-3 py-3 font-semibold whitespace-nowrap">
+                  {{ j.get_full_name|default:j.username }}
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+            {% for row in presentation_rows %}
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <div class="font-semibold text-slate-900">{{ row.presentation.title }}</div>
+                  <div class="text-xs text-slate-500">
+                    Presenter: {{ row.presentation.presenter_name|default:"—" }}
+                  </div>
+                  <div class="mt-2">
+                    {% if row.is_complete %}
+                      <span class="inline-flex items-center px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                        Complete
+                      </span>
+                    {% else %}
+                      <span class="inline-flex items-center px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-100">
+                        Needs judges
+                      </span>
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td class="px-4 py-3 text-center">
+                  <div class="font-semibold text-slate-900">{{ row.assigned_count }}</div>
+                  <div class="text-xs text-slate-500">required {{ row.required }}</div>
+                </td>
+
+                {% for j in judges %}
+                  <td class="px-3 py-3 text-center">
+                    {% if row.presentation.id|add:0 and j.id|add:0 %}
+                      {% if (row.presentation.id, j.id) in assigned_pairs %}
+                        <form method="post">
+                          {% csrf_token %}
+                          <input type="hidden" name="presentation_id" value="{{ row.presentation.id }}">
+                          <input type="hidden" name="judge_id" value="{{ j.id }}">
+                          <input type="hidden" name="action" value="unassign">
+                          <button class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-100 hover:bg-rose-100">
+                            Assigned ✓
+                          </button>
+                        </form>
+                      {% else %}
+                        <form method="post">
+                          {% csrf_token %}
+                          <input type="hidden" name="presentation_id" value="{{ row.presentation.id }}">
+                          <input type="hidden" name="judge_id" value="{{ j.id }}">
+                          <input type="hidden" name="action" value="assign">
+                          <button class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">
+                            Assign
+                          </button>
+                        </form>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="999" class="px-6 py-10 text-center text-slate-500">
+                  No presentations found. Add presentations first.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

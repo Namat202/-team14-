@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monitor Conference - {{ conference.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white shadow-sm mb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Monitor Conference - {{ conference.name }}</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'organizer_dashboard' %}" class="text-blue-600 hover:text-blue-800">← Back to Dashboard</a>
+                    <a href="{% url 'logout' %}" class="text-blue-600 hover:text-blue-800">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Conference Info -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Conference Information</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">Status</p>
+                    <p class="font-semibold">{{ conference.get_status_display }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Submission Deadline</p>
+                    <p class="font-semibold">{{ conference.submission_deadline|date:"M d, Y H:i" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Start Date</p>
+                    <p class="font-semibold">{{ conference.start_date|date:"M d, Y H:i" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">End Date</p>
+                    <p class="font-semibold">{{ conference.end_date|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-2">Total Reviewers</p>
+                <p class="text-3xl font-bold text-blue-600">{{ stats.total_reviewers }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-2">Total Evaluations</p>
+                <p class="text-3xl font-bold text-green-600">{{ stats.total_evaluations }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-2">Average Score</p>
+                <p class="text-3xl font-bold text-purple-600">{{ stats.avg_score|floatformat:2 }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <p class="text-sm text-gray-500 mb-2">Score Range</p>
+                <p class="text-2xl font-bold text-orange-600">{{ stats.min_score }} - {{ stats.max_score }}</p>
+            </div>
+        </div>
+
+        <!-- Reviewers Performance -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Reviewers Performance</h2>
+            {% if evaluations_by_reviewer %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reviewer</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Evaluations</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Avg Score</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for item in evaluations_by_reviewer %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ item.reviewer.get_full_name|default:item.reviewer.username }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ item.count }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ item.avg_score|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500 italic">No reviewer data available yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Evaluations -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Recent Evaluations</h2>
+            {% if evaluations %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Showcase</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Judge</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Score</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for eval in evaluations %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">{{ eval.showcase_name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ eval.judge_name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ eval.total_score }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ eval.date|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500 italic">No evaluations submitted yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

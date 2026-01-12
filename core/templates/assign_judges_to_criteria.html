@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Judges to Criteria - {{ criteria.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a4eff 0%, #3b3edb 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3b3edb 0%, #2d2fc5 100%);
+            box-shadow: 0 4px 15px rgba(74, 78, 255, 0.3);
+        }
+        .criteria-info {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid #4a4eff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        .checkbox-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            background: #f9fafb;
+        }
+        .checkbox-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+        .checkbox-item:hover {
+            border-color: #4a4eff;
+            background: #f0f9ff;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .checkbox-item label {
+            cursor: pointer;
+            flex: 1;
+            font-weight: 500;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar sticky top-0 z-50 mb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Assign Judges to Criteria</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'criteria_management' %}" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Criteria
+                    </a>
+                    <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-700 font-medium transition-colors">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="form-card p-8">
+            <!-- Header -->
+            <div class="mb-8 flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center text-white text-xl shadow-lg">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900">Assign Judges to Criteria</h2>
+                    <p class="text-gray-600 mt-1">Select judges and conferences to assign this criteria</p>
+                </div>
+            </div>
+            
+            <!-- Criteria Information -->
+            <div class="criteria-info">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg mb-2">
+                            <i class="fas fa-clipboard-check text-blue-600 mr-2"></i>
+                            {{ criteria.name }}
+                        </h3>
+                        {% if criteria.description %}
+                        <p class="text-gray-700 mb-2">{{ criteria.description }}</p>
+                        {% endif %}
+                        <div class="flex items-center gap-4 text-sm text-gray-600">
+                            <span><i class="fas fa-star mr-1"></i>Max Score: <strong>{{ criteria.max_score }}</strong></span>
+                            {% if criteria.conference %}
+                            <span><i class="fas fa-calendar mr-1"></i>Conference: <strong>{{ criteria.conference.name }}</strong></span>
+                            {% else %}
+                            <span><i class="fas fa-globe mr-1"></i>General (All Conferences)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="badge {% if criteria.is_active %}badge-success{% endif %}">
+                        {% if criteria.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            {% if messages %}
+            <div class="mb-6">
+                {% for message in messages %}
+                {% if message.tags == 'error' or message.tags == 'success' or message.tags == 'warning' %}
+                <div class="p-4 rounded-lg {% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700{% elif message.tags == 'warning' %}bg-yellow-50 border border-yellow-200 text-yellow-700{% else %}bg-green-50 border border-green-200 text-green-700{% endif %}">
+                    <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %} mr-2"></i>
+                    {{ message }}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Select Conferences -->
+                <div class="mb-8">
+                    <h3 class="section-title">
+                        <i class="fas fa-calendar-alt text-blue-600"></i>
+                        Select Conferences
+                    </h3>
+                    <p class="text-gray-600 text-sm mb-4">Choose which conferences this criteria should be assigned to judges for.</p>
+                    {% if conferences_with_reviewers %}
+                    <div class="checkbox-container">
+                        {% for item in conferences_with_reviewers %}
+                        <div class="checkbox-item">
+                            <input type="checkbox" 
+                                   name="conferences" 
+                                   value="{{ item.conference.id }}" 
+                                   id="conference_{{ item.conference.id }}">
+                            <label for="conference_{{ item.conference.id }}">
+                                <div class="font-semibold text-gray-900">{{ item.conference.name }}</div>
+                                <div class="text-sm text-gray-500 mt-1">
+                                    Status: 
+                                    <span class="{% if item.conference.status == 'ACTIVE' %}text-green-600{% elif item.conference.status == 'CLOSED' %}text-gray-600{% else %}text-yellow-600{% endif %} font-medium">
+                                        {{ item.conference.get_status_display }}
+                                    </span>
+                                    {% if item.has_reviewers %}
+                                    <span class="text-gray-500 mx-2">|</span>
+                                    <span class="text-blue-600">
+                                        <i class="fas fa-users mr-1"></i>
+                                        {{ item.reviewer_count }} reviewer{{ item.reviewer_count|pluralize }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-gray-500 mx-2">|</span>
+                                    <span class="text-orange-600 text-xs">
+                                        <i class="fas fa-exclamation-triangle mr-1"></i>No reviewers assigned
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 text-3xl mb-4"></i>
+                        <p class="text-yellow-800 font-semibold">No Conferences Available</p>
+                        <p class="text-yellow-700 text-sm mb-4">You need to create a conference first before assigning judges to criteria.</p>
+                        <a href="{% url 'create_conference' %}" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-plus-circle mr-2"></i>Create Conference
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Select Judges -->
+                <div class="mb-8">
+                    <h3 class="section-title">
+                        <i class="fas fa-user-tie text-purple-600"></i>
+                        Select Judges
+                    </h3>
+                    <p class="text-gray-600 text-sm mb-4">Choose which judges should use this criteria for the selected conferences. Only judges assigned as reviewers to those conferences can be selected.</p>
+                    {% if available_judges %}
+                    <div class="checkbox-container">
+                        {% for judge in available_judges %}
+                        <div class="checkbox-item">
+                            <input type="checkbox" 
+                                   name="judges" 
+                                   value="{{ judge.id }}" 
+                                   id="judge_{{ judge.id }}">
+                            <label for="judge_{{ judge.id }}">
+                                <div class="font-semibold text-gray-900">
+                                    <i class="fas fa-user-tie text-purple-600 mr-2"></i>
+                                    {{ judge.get_full_name|default:judge.username }}
+                                    {% if judge.id in assigned_judge_ids %}
+                                    <span class="badge badge-success ml-2">
+                                        <i class="fas fa-check-circle mr-1"></i>Already Assigned
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-sm text-gray-500 mt-1">{{ judge.email }}</div>
+                                <div class="text-xs text-green-600 mt-1">
+                                    <i class="fas fa-check-circle mr-1"></i>Assigned as reviewer to one or more conferences
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if unavailable_judges %}
+                    <details class="mt-4">
+                        <summary class="text-sm text-gray-600 cursor-pointer hover:text-gray-900 font-medium">
+                            <i class="fas fa-chevron-down mr-2"></i>
+                            Show unavailable judges (not assigned to any conference)
+                        </summary>
+                        <div class="checkbox-container mt-2" style="opacity: 0.7;">
+                            {% for judge in unavailable_judges %}
+                            <div class="checkbox-item" style="background: #f3f4f6;">
+                                <input type="checkbox" disabled>
+                                <label style="cursor: not-allowed;">
+                                    <div class="font-semibold text-gray-500">
+                                        <i class="fas fa-user-tie text-gray-400 mr-2"></i>
+                                        {{ judge.get_full_name|default:judge.username }}
+                                    </div>
+                                    <div class="text-sm text-gray-400 mt-1">{{ judge.email }}</div>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        <i class="fas fa-info-circle mr-1"></i>Not assigned as reviewer to any conference
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                    {% endif %}
+                    <p class="text-xs text-gray-500 mt-2">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Only judges who are assigned as reviewers to the selected conferences will receive this criteria assignment.
+                    </p>
+                    {% else %}
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 text-3xl mb-4"></i>
+                        <p class="text-yellow-800 font-semibold">No Judges Available</p>
+                        <p class="text-yellow-700 text-sm mb-4">No judges are currently assigned as reviewers to any of your conferences.</p>
+                        <a href="{% url 'organizer_dashboard' %}" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-users-cog mr-2"></i>Configure Reviewers
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4 pt-6 border-t border-gray-200">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        Assign Judges to Criteria
+                    </button>
+                    <a href="{% url 'criteria_management' %}" class="bg-gray-100 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-200 transition-colors font-medium inline-flex items-center">
+                        <i class="fas fa-times mr-2"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+

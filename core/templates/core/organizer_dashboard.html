@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Organizer Dashboard - Conference Evaluation System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white shadow-sm mb-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900">Conference Organizer Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700">Welcome, {{ user.get_full_name|default:user.username }}</span>
+                    <a href="{% url 'logout' %}" class="text-blue-600 hover:text-blue-800">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Task 1: Create Conference -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">1. Create Conference</h2>
+            <p class="text-gray-600 mb-4">Create a new conference to organize the evaluation process.</p>
+            <a href="{% url 'create_conference' %}" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                Create New Conference
+            </a>
+        </div>
+
+        <!-- Task 2: Configure Evaluation & Reviewers -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">2. Configure Evaluation & Reviewers</h2>
+            <p class="text-gray-600 mb-4">Assign reviewers (judges) to your conferences.</p>
+            
+            {% if conferences %}
+            <div class="space-y-3">
+                {% for conf in conferences %}
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                    <div>
+                        <span class="font-semibold">{{ conf.name }}</span>
+                        <span class="text-sm text-gray-500 ml-2">({{ conf.status }})</span>
+                    </div>
+                    <a href="{% url 'configure_reviewers' conf.id %}" class="text-blue-600 hover:text-blue-800">
+                        Configure Reviewers
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 italic">No conferences yet. Create one first.</p>
+            {% endif %}
+        </div>
+
+        <!-- Task 3: Monitor Conference Progress -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">3. Monitor Conference Progress</h2>
+            <p class="text-gray-600 mb-4">Track evaluation progress and statistics for your conferences.</p>
+            
+            {% if conference_stats %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Conference</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reviewers</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Evaluations</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Avg Score</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for stat in conference_stats %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">{{ stat.conference.name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs rounded-full 
+                                    {% if stat.conference.status == 'ACTIVE' %}bg-green-100 text-green-800
+                                    {% elif stat.conference.status == 'CLOSED' %}bg-gray-100 text-gray-800
+                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {{ stat.conference.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ stat.total_reviewers }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ stat.total_evaluations }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ stat.avg_score }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="{% url 'monitor_conference' stat.conference.id %}" class="text-blue-600 hover:text-blue-800">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500 italic">No conferences to monitor yet. Create one first.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

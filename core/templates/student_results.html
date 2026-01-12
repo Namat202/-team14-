@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Results - Conference Evaluation System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .logo-text {
+            color: #4a4eff;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .icon-primary { background: linear-gradient(135deg, #4a4eff 0%, #3b3edb 100%); color: white; }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="logo-text">
+                        <i class="fas fa-file-alt"></i> Fair Score
+                    </div>
+                    <span class="text-gray-400">|</span>
+                    <span class="text-gray-600 font-medium">Student Results</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                            {{ user.first_name.0|default:user.username.0|upper }}
+                        </div>
+                        <span class="text-gray-700 font-medium">{{ user.get_full_name|default:user.username }}</span>
+                    </div>
+                    <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-700 font-medium transition-colors">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Welcome Section -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome, Student!</h1>
+            <p class="text-gray-600">View your evaluation results and feedback.</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="card p-8">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="icon-box icon-primary">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-1">Evaluation Results</h2>
+                    <p class="text-gray-600">View your submission evaluations and scores.</p>
+                </div>
+            </div>
+            
+            <div class="empty-state">
+                <i class="fas fa-chart-line"></i>
+                <p class="text-gray-500 text-lg mb-2">No evaluation results available yet</p>
+                <p class="text-gray-400">Your evaluation results will appear here once judges have reviewed your submissions.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Create Judge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+<div class="max-w-lg mx-auto py-12 px-4">
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Create Judge</h1>
+      <p class="text-slate-600">Add judge: name, email, expertise + assign to conferences.</p>
+    </div>
+    <a href="{% url 'organizer_dashboard' %}" class="px-4 py-2 rounded-lg bg-white border">
+      ← Back
+    </a>
+  </div>
+
+  {% if messages %}
+    <div class="space-y-2 mb-4">
+      {% for message in messages %}
+        <div class="p-3 rounded-lg bg-white border text-slate-700">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="bg-white rounded-2xl shadow border p-6">
+    <form method="post" class="space-y-5" autocomplete="off">
+      {% csrf_token %}
+
+      <div>
+        <label class="block text-sm font-semibold mb-1">Judge Name</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.full_name.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-1">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.email.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-1">Expertise</label>
+        {{ form.expertise }}
+        {% if form.expertise.errors %}
+          <p class="text-red-600 text-sm mt-1">{{ form.expertise.errors|striptags }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-2">
+        {{ form.is_available }}
+        <span class="text-sm">Available for Evaluation</span>
+      </div>
+
+      <!-- ✅ NEW: Assign to Conferences -->
+      <div class="mt-2 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-slate-800">Assign to Conferences (Optional)</h3>
+          <span class="text-xs text-slate-500">You can select multiple</span>
+        </div>
+
+        {% if form.conferences %}
+          <div class="space-y-2 text-sm">
+            {{ form.conferences }}
+          </div>
+          <p class="text-xs text-slate-500 mt-2">
+            The judge will be added as a reviewer to the selected conferences.
+          </p>
+          {% if form.conferences.errors %}
+            <p class="text-red-600 text-sm mt-2">{{ form.conferences.errors|striptags }}</p>
+          {% endif %}
+        {% else %}
+          <p class="text-sm text-slate-500">
+            No conferences found. Create a conference first.
+          </p>
+        {% endif %}
+      </div>
+
+      <button class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
+        + Create Judge
+      </button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard - Conference Evaluation System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .logo-text {
+            color: #4a4eff;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a4eff 0%, #3b3edb 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3b3edb 0%, #2d2fc5 100%);
+            box-shadow: 0 4px 15px rgba(74, 78, 255, 0.3);
+            text-decoration: none;
+        }
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .icon-primary { background: linear-gradient(135deg, #4a4eff 0%, #3b3edb 100%); color: white; }
+        .icon-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+        .icon-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+        .icon-indigo { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            border-left: 4px solid #4a4eff;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        table { width: 100%; }
+        thead { background: #f9fafb; }
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 16px;
+            border-top: 1px solid #f3f4f6;
+        }
+        tr:hover { background: #f9fafb; }
+        .link-btn {
+            color: #4a4eff;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .link-btn:hover {
+            color: #3b3edb;
+            text-decoration: underline;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn-soft {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all .2s;
+        }
+        .btn-soft-blue { background: #eef2ff; color: #3730a3; }
+        .btn-soft-blue:hover { background: #e0e7ff; }
+
+        .btn-soft-green { background: #ecfdf5; color: #065f46; }
+        .btn-soft-green:hover { background: #d1fae5; }
+
+        .btn-soft-indigo { background: #eef2ff; color: #312e81; }
+        .btn-soft-indigo:hover { background: #e0e7ff; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="logo-text">
+                        <i class="fas fa-file-alt"></i> Fair Score
+                    </div>
+                    <span class="text-gray-400">|</span>
+                    <span class="text-gray-600 font-medium">Organizer Dashboard</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                            {{ user.first_name.0|default:user.username.0|upper }}
+                        </div>
+                        <span class="text-gray-700 font-medium">{{ user.get_full_name|default:user.username }}</span>
+                    </div>
+                    <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-700 font-medium transition-colors">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Welcome Section -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome back, Conference Organizer!</h1>
+            <p class="text-gray-600">Manage your conferences and track evaluation progress.</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        {% if conferences %}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="stat-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Total Conferences</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ conferences.count }}</p>
+                    </div>
+                    <div class="icon-box icon-primary">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card" style="border-left-color: #10b981;">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Active Conferences</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ active_conferences_count }}</p>
+                    </div>
+                    <div class="icon-box icon-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card" style="border-left-color: #f59e0b;">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Total Reviews</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_evaluations_count }}</p>
+                    </div>
+                    <div class="icon-box icon-warning">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ✅ 1) Create Conference -->
+        <div class="card p-6 mb-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="icon-box icon-primary">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Create Conference</h2>
+                        <p class="text-gray-600">Set up a new conference and organize the evaluation process.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'create_conference' %}" class="btn-primary">
+                <i class="fas fa-plus-circle"></i>
+                Create New Conference
+            </a>
+        </div>
+
+        <!-- ✅ 2) Evaluation Criteria -->
+        <div class="card p-6 mb-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="icon-box" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white;">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Evaluation Criteria</h2>
+                        <p class="text-gray-600">Define and manage evaluation criteria to ensure all judges use consistent standards.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'criteria_management' %}" class="btn-primary">
+                <i class="fas fa-clipboard-list"></i>
+                Manage Criteria
+            </a>
+        </div>
+
+        <!-- ✅ 3) Manage Judges -->
+        <div class="card p-6 mb-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="icon-box icon-indigo">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Manage Judges</h2>
+                        <p class="text-gray-600">Add judges, manage availability, and control who can evaluate.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إذا عندك صفحة manage_judges استخدميها -->
+            <a href="{% url 'manage_judges' %}" class="btn-primary">
+                <i class="fas fa-user-plus"></i>
+                Add / Manage Judges
+            </a>
+
+            <!-- إذا ما عندك manage_judges ورابطك هو create_judge بدّلي السطر فوق إلى:
+            <a href="{% url 'create_judge' %}" class="btn-primary">
+            -->
+        </div>
+
+        <!-- Task 2: Configure Evaluation & Reviewers -->
+        <div class="card p-6 mb-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="icon-box icon-success">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Configure Evaluation & Reviewers</h2>
+                        <p class="text-gray-600">Assign judges as reviewers, add presentations, then assign judges to presentations.</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if conferences %}
+            <div class="space-y-3 mt-4">
+                {% for conf in conferences %}
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-calendar text-gray-400"></i>
+                        <div>
+                            <span class="font-semibold text-gray-900">{{ conf.name }}</span>
+                            <span class="status-badge ml-3
+                                {% if conf.status == 'ACTIVE' %}bg-green-100 text-green-800
+                                {% elif conf.status == 'CLOSED' %}bg-gray-100 text-gray-800
+                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ conf.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{% url 'configure_reviewers' conf.id %}" class="btn-soft btn-soft-blue">
+                            <i class="fas fa-users-cog"></i> Reviewers
+                        </a>
+
+                        <a href="{% url 'presentations_management' conf.id %}" class="btn-soft btn-soft-green">
+                            <i class="fas fa-file-powerpoint"></i> Presentations
+                        </a>
+
+                        <a href="{% url 'assignment_matrix' conf.id %}" class="btn-soft btn-soft-indigo">
+                            <i class="fas fa-table"></i> Matrix
+                        </a>
+
+                        <a href="{% url 'edit_conference' conf.id %}" class="link-btn" style="color: #10b981;">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+
+                        <a href="{% url 'delete_conference' conf.id %}" class="btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p class="text-gray-500">No conferences yet. Create one first to configure reviewers.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Task 3: Monitor Conference Progress -->
+        <div class="card p-6 mb-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="icon-box icon-warning">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Monitor Conference Progress</h2>
+                        <p class="text-gray-600">Track evaluation statistics and performance metrics.</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if conference_stats %}
+            <div class="table-container mt-4">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Conference</th>
+                            <th>Status</th>
+                            <th>Reviewers</th>
+                            <th>Evaluations</th>
+                            <th>Avg Score</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in conference_stats %}
+                        <tr>
+                            <td class="font-semibold text-gray-900">{{ stat.conference.name }}</td>
+                            <td>
+                                <span class="status-badge
+                                    {% if stat.conference.status == 'ACTIVE' %}bg-green-100 text-green-800
+                                    {% elif stat.conference.status == 'CLOSED' %}bg-gray-100 text-gray-800
+                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {{ stat.conference.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-gray-700">
+                                <i class="fas fa-users text-gray-400 mr-2"></i>{{ stat.total_reviewers }}
+                            </td>
+                            <td class="text-gray-700">
+                                <i class="fas fa-clipboard-list text-gray-400 mr-2"></i>{{ stat.total_evaluations }}
+                            </td>
+                            <td class="font-semibold text-gray-900">
+                                {% if stat.avg_score > 0 %}{{ stat.avg_score }}{% else %}-{% endif %}
+                            </td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <a href="{% url 'monitor_conference' stat.conference.id %}" class="link-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <span class="text-gray-300">|</span>
+                                    <a href="{% url 'edit_conference' stat.conference.id %}" class="link-btn" style="color: #10b981;">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <span class="text-gray-300">|</span>
+                                    <a href="{% url 'delete_conference' stat.conference.id %}" class="btn-danger">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-chart-bar"></i>
+                <p class="text-gray-500">No conferences to monitor yet. Create one first to track progress.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</body>
+</html>

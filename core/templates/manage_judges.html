@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Manage Judges</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+  <div class="max-w-6xl mx-auto py-10 px-4">
+
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-slate-900">Manage Judges</h1>
+        <p class="text-slate-600">View and delete judges.</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="{% url 'create_judge' %}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+          + Add Judge
+        </a>
+        <a href="{% url 'organizer_dashboard' %}" class="px-4 py-2 rounded-lg bg-white border">
+          ← Back
+        </a>
+      </div>
+    </div>
+
+    {% if messages %}
+      <div class="space-y-2 mb-4">
+        {% for message in messages %}
+          <div class="p-3 rounded-lg bg-white border text-slate-700">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="bg-white rounded-2xl shadow border overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50">
+          <tr class="text-left">
+            <th class="p-4 font-semibold text-slate-700">Name</th>
+            <th class="p-4 font-semibold text-slate-700">Email</th>
+            <th class="p-4 font-semibold text-slate-700">Expertise</th>
+            <th class="p-4 font-semibold text-slate-700">Available</th>
+            <th class="p-4 font-semibold text-slate-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for j in judges %}
+            <tr class="hover:bg-slate-50">
+              <td class="p-4 font-medium text-slate-900">
+                {{ j.get_full_name|default:"—" }}
+              </td>
+              <td class="p-4 text-slate-700">{{ j.email|default:j.username }}</td>
+              <td class="p-4 text-slate-700">{{ j.expertise|default:"—" }}</td>
+              <td class="p-4">
+                {% if j.is_available %}
+                  <span class="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Yes</span>
+                {% else %}
+                  <span class="px-2 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">No</span>
+                {% endif %}
+              </td>
+              <td class="p-4">
+                <form method="post" action="{% url 'delete_judge' j.id %}"
+                      onsubmit="return confirm('Delete this judge?');">
+                  {% csrf_token %}
+                  <button class="px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="p-8 text-center text-slate-500">No judges found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>
